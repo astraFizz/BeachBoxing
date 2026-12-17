@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BEACH BOXING — Боксерский клуб в Сочи (Адлер)</title>
+    <style>
+        :root {
+            --bg-primary: #040914;
+            --bg-secondary: #081226;
+            --card-bg: rgba(11, 23, 46, 0.72);
+            --card-border: rgba(56, 189, 248, 0.14);
+            --accent-cyan: #06b6d4;
+            --accent-sky: #38bdf8;
+            --accent-amber: #fbbf24;
+            --accent-coral: #fb7185;
+            --accent-gradient: linear-gradient(135deg, #06b6d4 0%, #3b82f6 52%, #fbbf24 100%);
+            --btn-gradient: linear-gradient(135deg, #0284c7 0%, #06b6d4 55%, #f59e0b 100%);
+            --text-main: #f0f9ff;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: radial-gradient(circle at 50% 0%, #0b1b36 0%, var(--bg-primary) 72%);
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Полоса прогресса скролла вверху */
+        #scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: var(--accent-gradient);
+            z-index: 100;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.75);
+            transition: width 0.1s ease-out;
+        }
+
+        /* Фоновый Canvas со звездами и морскими волнами ночного Сочи */
+        #sochi-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Декоративные свечения ночного курорта (лунный свет и огни набережной) */
+        .ambient-glow {
+            position: fixed;
+            width: 650px;
+            height: 650px;
+            border-radius: 50%;
+            filter: blur(150px);
+            opacity: 0.16;
+            z-index: 0;
+            pointer-events: none;
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .glow-1 {
+            top: -180px;
+            left: -140px;
+            background: #0284c7;
+        }
+
+        .glow-2 {
+            bottom: -160px;
+            right: -140px;
+            background: #f59e0b;
+            opacity: 0.12;
+        }
+
+        .glow-3 {
+            top: 38%;
+            left: 55%;
+            width: 480px;
+            height: 480px;
+            background: #06b6d4;
+            opacity: 0.1;
+        }
+
+        /* Весь интерфейс поверх фона */
+        header, main, footer, .modal-overlay {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Навигация */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(4, 9, 20, 0.76);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--card-border);
+            transition: background 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        header.scrolled {
+            background: rgba(4, 9, 20, 0.92);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 800;
+            font-size: 1.35rem;
+            letter-spacing: 1px;
+        }
+
+        .logo-badge {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--btn-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.1rem;
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(6, 182, 212, 0.4);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--accent-sky);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.6rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--btn-gradient);
+            color: #fff;
+            box-shadow: 0 6px 22px rgba(6, 182, 212, 0.32);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(56, 189, 248, 0.48);
+        }
+
+        .btn-outline {
+            background: rgba(56, 189, 248, 0.06);
+            color: var(--text-main);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+        }
+
+        .btn-outline:hover {
+            background: rgba(56, 189, 248, 0.14);
+            border-color: rgba(56, 189, 248, 0.42);
+            transform: translateY(-2px);
+        }
+
+        /* Контейнеры и секции */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        section {
+            padding: 5.5rem 0;
+        }
+
+        /* Hero секция */
+        .hero {
+            padding: 6.5rem 0 5rem;
+            text-align: center;
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.45rem 1.1rem;
+            border-radius: 999px;
+            background: rgba(6, 182, 212, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.32);
+            color: #7dd3fc;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1.75rem;
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.15);
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.4rem);
+            font-weight: 900;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+            margin-bottom: 1.5rem;
+        }
+
+        .gradient-text {
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            max-width: 640px;
+            margin: 0 auto 2.5rem;
+            font-size: 1.15rem;
+            color: var(--text-muted);
+        }
+
+        .hero-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 4rem;
+        }
+
+        /* Статистика в Hero */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.25rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(14px);
+            border-radius: 18px;
+            padding: 1.5rem;
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(56, 189, 248, 0.45);
+            box-shadow: 0 12px 30px rgba(2, 132, 199, 0.2);
+        }
+
+        .stat-value {
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        /* Заголовки секций */
+        .section-header {
+            text-align: center;
+            max-width: 650px;
+            margin: 0 auto 3.5rem;
+        }
+
+        .section-tag {
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--accent-sky);
+            margin-bottom: 0.6rem;
+            display: block;
+        }
+
+        .section-header h2 {
+            font-size: clamp(1.9rem, 4vw, 2.7rem);
+            font-weight: 800;
+            margin-bottom: 0.75rem;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+        }
+
+        /* Направления */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .glass-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 22px;
+            padding: 2rem;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(56, 189, 248, 0.45);
+            box-shadow: 0 18px 42px rgba(2, 12, 27, 0.65);
+        }
+
+        .icon-box {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: rgba(6, 182, 212, 0.14);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.35rem;
+            color: #38bdf8;
+        }
+
+        .glass-card h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        .glass-card p {
+            color: var(--text-muted);
+            font-size: 0.96rem;
+        }
+
+        /* Тарифы */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.75rem;
+            align-items: stretch;
+        }
+
+        .price-card {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .price-card.featured {
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            background: linear-gradient(180deg, rgba(16, 33, 64, 0.88) 0%, rgba(9, 19, 38, 0.9) 100%);
+            box-shadow: 0 14px 36px rgba(6, 182, 212, 0.14);
+        }
+
+        .badge-popular {
+            position: absolute;
+            top: 1.25rem;
+            right: 1.25rem;
+            background: var(--btn-gradient);
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.3rem 0.75rem;
+            border-radius: 999px;
+            letter-spacing: 0.5px;
+        }
+
+        .price-amount {
+            font-size: 2.6rem;
+            font-weight: 900;
+            margin: 1rem 0 0.25rem;
+            display: flex;
+            align-items: baseline;
+            gap: 0.35rem;
+        }
+
+        .price-unit {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .price-features {
+            list-style: none;
+            margin: 1.5rem 0 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .price-features li {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            color: #cbd5e1;
+            font-size: 0.95rem;
+        }
+
+        .check-icon {
+            color: var(--accent-amber);
+            font-weight: bold;
+        }
+
+        /* Контакты и локация */
+        .location-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .info-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.4rem;
+            margin-top: 1.5rem;
+        }
+
+        .info-item {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .info-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-sky);
+            flex-shrink: 0;
+        }
+
+        .info-item h4 {
+            font-size: 1rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .info-item p, .info-item a {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            text-decoration: none;
+            transition: color 0.2s ease;
+        }
+
+        .info-item a:hover {
+            color: var(--accent-amber);
+        }
+
+        .route-card {
+            background: rgba(6, 182, 212, 0.05);
+            border: 1px solid rgba(56, 189, 248, 0.16);
+            border-radius: 16px;
+            padding: 1.25rem;
+            margin-top: 1.25rem;
+        }
+
+        .route-badge {
+            display: inline-block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #38bdf8;
+            background: rgba(56, 189, 248, 0.14);
+            padding: 0.25rem 0.65rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Двусторонняя анимация появления при скролле вниз и вверх */
+        .reveal {
+            opacity: 0;
+            transform: translateY(36px) scale(0.97);
+            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: opacity, transform;
+        }
+
+        body.scrolling-up .reveal:not(.active) {
+            transform: translateY(-36px) scale(0.97);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Кнопка Наверх */
+        #scrollTopBtn {
+            position: fixed;
+            bottom: 28px;
+            right: 28px;
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            background: rgba(11, 23, 46, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 90;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(20px) scale(0.9);
+            transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        #scrollTopBtn.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+
+        #scrollTopBtn:hover {
+            background: var(--btn-gradient);
+            border-color: transparent;
+            transform: translateY(-4px);
+            box-shadow: 0 12px 28px rgba(6, 182, 212, 0.45);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 7, 16, 0.84);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-box {
+            background: #0a1529;
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            border-radius: 24px;
+            max-width: 440px;
+            width: 100%;
+            padding: 2.25rem;
+            transform: scale(0.92);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.65);
+        }
+
+        .modal-overlay.open .modal-box {
+            transform: scale(1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1.25rem;
+            right: 1.25rem;
+            background: rgba(255, 255, 255, 0.06);
+            border: none;
+            color: var(--text-muted);
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: rgba(56, 189, 248, 0.18);
+            color: #fff;
+        }
+
+        .form-group {
+            margin-bottom: 1.15rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(56, 189, 248, 0.18);
+            color: #fff;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.25s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: var(--accent-sky);
+        }
+
+        .form-group select option {
+            background: #0a1529;
+            color: #fff;
+        }
+
+        footer {
+            border-top: 1px solid var(--card-border);
+            padding: 2.5rem 0;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            background: rgba(4, 9, 20, 0.6);
+        }
+
+        @media (max-width: 820px) {
+            .nav-links {
+                display: none;
+            }
+            .location-grid {
+                grid-template-columns: 1fr;
+            }
+            #scrollTopBtn {
+                bottom: 20px;
+                right: 20px;
+                width: 44px;
+                height: 44px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="scroll-progress"></div>
+
+    <!-- Ночное небо и анимированные морские волны Сочи -->
+    <canvas id="sochi-canvas"></canvas>
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+    <div class="ambient-glow glow-3"></div>
+
+    <header id="mainHeader">
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <div class="logo-badge">BB</div>
+                <span>BEACH BOXING</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#directions">Направления</a></li>
+                <li><a href="#pricing">Стоимость</a></li>
+                <li><a href="#contacts">Контакты и адрес</a></li>
+            </ul>
+            <button class="btn btn-primary" onclick="openModal('Пробная тренировка')">Записаться</button>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container">
+                <div class="hero-pill reveal">
+                    <span>★ Рейтинг 4.9</span>
+                    <span>•</span>
+                    <span>Сочи, Адлер (Центральный мкр.)</span>
+                </div>
+                <h1 class="reveal">
+                    Энергия ринга в самом<br>
+                    сердце <span class="gradient-text">Beach Boxing</span>
+                </h1>
+                <p class="reveal">
+                    Современный клуб единоборств и фитнеса в Адлере. Персональные и групповые тренировки по боксу для любого уровня подготовки — от первых шагов до уверенного спарринга.
+                </p>
+                <div class="hero-actions reveal">
+                    <button class="btn btn-primary" onclick="openModal('Групповая тренировка — 600 ₽')">Записаться на тренировку</button>
+                    <a href="#pricing" class="btn btn-outline">Посмотреть тарифы</a>
+                </div>
+
+                <div class="stats-bar reveal">
+                    <div class="stat-card">
+                        <div class="stat-value">4.9 ★</div>
+                        <div class="stat-label">Высокая оценка гостей (19 отзывов)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">до 20:30</div>
+                        <div class="stat-label">Удобный график работы клуба</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">от 600 ₽</div>
+                        <div class="stat-label">Доступные групповые занятия</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="directions">
+            <div class="container">
+                <div class="section-header reveal">
+                    <span class="section-tag">Тренировочный процесс</span>
+                    <h2>Форматы занятий</h2>
+                    <p>Выбирайте комфортный темп и формат работы под ваши спортивные задачи.</p>
+                </div>
+
+                <div class="features-grid">
+                    <div class="glass-card reveal">
+                        <div class="icon-box">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                <circle cx="9" cy="7" r="4"></circle>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                            </svg>
+                        </div>
+                        <h3>Групповые занятия</h3>
+                        <p>Динамичные тренировки в команде единомышленников. Отработка ударной техники, работа на снарядах, развитие выносливости и взрывной силы.</p>
+                    </div>
+
+                    <div class="glass-card reveal">
+                        <div class="icon-box">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+                            </svg>
+                        </div>
+                        <h3>Персональный тренинг</h3>
+                        <p>Индивидуальная программа с тренером: постановка правильной биомеханики удара, защита, работа на лапах и контроль нагрузки под ваши цели.</p>
+                    </div>
+
+                    <div class="glass-card reveal">
+                        <div class="icon-box">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                            </svg>
+                        </div>
+                        <h3>Единоборства и ОФП</h3>
+                        <p>Комплексная функциональная подготовка бойца. Укрепление мышечного корсета, координация, скорость реакции и отличная физическая форма.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="pricing">
+            <div class="container">
+                <div class="section-header reveal">
+                    <span class="section-tag">Прайс-лист клуба</span>
+                    <h2>Тарифы и абонементы</h2>
+                    <p>Прозрачные условия без скрытых доплат. Начните с разового визита или выберите блок тренировок.</p>
+                </div>
+
+                <div class="pricing-grid">
+                    <div class="glass-card price-card reveal">
+                        <div>
+                            <h3>Групповая тренировка</h3>
+                            <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.3rem;">Разовое посещение в группе</p>
+                            <div class="price-amount">
+                                <span>600 ₽</span>
+                                <span class="price-unit">/ 1 занятие</span>
+                            </div>
+                            <ul class="price-features">
+                                <li><span class="check-icon">✦</span> Полноценная тренировка в группе</li>
+                                <li><span class="check-icon">✦</span> Разминка, техника и работа на мешках</li>
+                                <li><span class="check-icon">✦</span> Подходит для новичков и опытных</li>
+                            </ul>
+                        </div>
+                        <button class="btn btn-outline" style="width: 100%;" onclick="openModal('Групповая тренировка — 600 ₽')">Выбрать формат</button>
+                    </div>
+
+                    <div class="glass-card price-card featured reveal">
+                        <span class="badge-popular">ВЫГОДНЫЙ БЛОК</span>
+                        <div>
+                            <h3>Блок 10 тренировок</h3>
+                            <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.3rem;">Системный прогресс с тренером</p>
+                            <div class="price-amount">
+                                <span>20 000 ₽</span>
+                                <span class="price-unit">/ 10 занятий</span>
+                            </div>
+                            <ul class="price-features">
+                                <li><span class="check-icon">✦</span> Экономия 5 000 ₽ на пакете</li>
+                                <li><span class="check-icon">✦</span> Индивидуальный план развития</li>
+                                <li><span class="check-icon">✦</span> Гибкое согласование графика</li>
+                            </ul>
+                        </div>
+                        <button class="btn btn-primary" style="width: 100%;" onclick="openModal('Блок 10 тренировок — 20 000 ₽')">Оформить блок</button>
+                    </div>
+
+                    <div class="glass-card price-card reveal">
+                        <div>
+                            <h3>Персональная тренировка</h3>
+                            <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.3rem;">Индивидуально с тренером</p>
+                            <div class="price-amount">
+                                <span>2 500 ₽</span>
+                                <span class="price-unit">/ 1 занятие</span>
+                            </div>
+                            <ul class="price-features">
+                                <li><span class="check-icon">✦</span> 100% внимания наставника</li>
+                                <li><span class="check-icon">✦</span> Персональная работа на лапах</li>
+                                <li><span class="check-icon">✦</span> Коррекция техники и темпа</li>
+                            </ul>
+                        </div>
+                        <button class="btn btn-outline" style="width: 100%;" onclick="openModal('Персональная тренировка — 2 500 ₽')">Записаться</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contacts">
+            <div class="container">
+                <div class="location-grid">
+                    <div class="glass-card reveal">
+                        <span class="section-tag">Локация</span>
+                        <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">Как нас найти</h2>
+                        <p style="color: var(--text-muted);">Клуб расположен в удобной транспортной доступности в Адлере.</p>
+
+                        <div class="info-list">
+                            <div class="info-item">
+                                <div class="info-icon">📍</div>
+                                <div>
+                                    <h4>Адрес</h4>
+                                    <p>Краснодарский край, г. Сочи, Адлер, Центральный микрорайон</p>
+                                </div>
+                            </div>
+
+                            <div class="info-item">
+                                <div class="info-icon">📞</div>
+                                <div>
+                                    <h4>Телефон для связи</h4>
+                                    <a href="tel:+79844447144">+7 (984) 444-71-44</a>
+                                </div>
+                            </div>
+
+                            <div class="info-item">
+                                <div class="info-icon">🕒</div>
+                                <div>
+                                    <h4>Режим работы</h4>
+                                    <p>Ежедневно открыто до 20:30</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card reveal">
+                        <span class="section-tag">Ориентиры</span>
+                        <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">Ближайшие остановки</h2>
+                        <p style="color: var(--text-muted);">Удобно добираться как на личном авто, так и на общественном транспорте.</p>
+
+                        <div class="route-card">
+                            <span class="route-badge">570 м пешком</span>
+                            <h4 style="margin-bottom: 0.35rem;">Остановка «Взлётная улица»</h4>
+                            <p style="color: var(--text-muted); font-size: 0.9rem;">
+                                Маршрут № 4 — направление: Взлётная улица · Водоканал · Ж/д вокзал Адлер · Магазин «Волна».
+                            </p>
+                        </div>
+
+                        <div style="margin-top: 1.75rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+                            <a href="tel:+79844447144" class="btn btn-primary">Позвонить в клуб</a>
+                            <button class="btn btn-outline" onclick="openModal('Консультация по расписанию')">Уточнить расписание</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>© 2026 BEACH BOXING — Фитнес-клуб и школа бокса в Сочи (Адлер). Все права защищены.</p>
+        </div>
+    </footer>
+
+    <button id="scrollTopBtn" title="Наверх" aria-label="Наверх">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="18 15 12 9 6 15"></polyline>
+        </svg>
+    </button>
+
+    <div class="modal-overlay" id="bookingModal">
+        <div class="modal-box">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <span class="section-tag">Быстрая запись</span>
+            <h3 style="font-size: 1.5rem; margin-bottom: 0.4rem;">Записаться в Beach Boxing</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.4rem;">Оставьте контакты, и администратор подтвердит время тренировки.</p>
+
+            <form id="bookingForm" onsubmit="submitBooking(event)">
+                <div class="form-group">
+                    <label>Ваше имя</label>
+                    <input type="text" id="clientName" placeholder="Например, Алексей" required>
+                </div>
+                <div class="form-group">
+                    <label>Номер телефона</label>
+                    <input type="tel" id="clientPhone" placeholder="+7 (___) ___-__-__" required>
+                </div>
+                <div class="form-group">
+                    <label>Выбранный формат</label>
+                    <select id="trainingType">
+                        <option value="Пробная тренировка">Пробная тренировка</option>
+                        <option value="Групповая тренировка — 600 ₽">Групповая тренировка — 600 ₽</option>
+                        <option value="Персональная тренировка — 2 500 ₽">Персональная тренировка — 2 500 ₽</option>
+                        <option value="Блок 10 тренировок — 20 000 ₽">Блок 10 тренировок — 20 000 ₽</option>
+                        <option value="Консультация по расписанию">Консультация по расписанию</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">Отправить заявку</button>
+            </form>
+            <div id="successMessage" style="display: none; text-align: center; padding: 1.5rem 0;">
+                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🥊</div>
+                <h4 style="font-size: 1.25rem; margin-bottom: 0.4rem;">Заявка принята!</h4>
+                <p style="color: var(--text-muted); font-size: 0.92rem;">Мы скоро свяжемся с вами по указанному номеру или позвоните нам напрямую: <strong>+7 (984) 444-71-44</strong>.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. Ночное небо и многослойные волны Чёрного моря в стиле «Ночной Сочи»
+        const canvas = document.getElementById('sochi-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let stars = [];
+        let scrollVelocity = 0;
+        let waveTime = 0;
+
+        const STAR_COUNT = 28;
+
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class FourPointStar {
+            constructor() {
+                this.reset(true);
+            }
+
+            reset(initial = false) {
+                this.x = Math.random() * width;
+                this.y = initial ? Math.random() * (height * 0.78) : height * 0.78;
+                this.outerRadius = 3.5 + Math.random() * 5;
+                this.innerRadius = this.outerRadius * 0.24;
+                this.vx = (Math.random() - 0.5) * 0.22;
+                this.vy = -(0.14 + Math.random() * 0.28);
+                this.angle = Math.random() * Math.PI * 2;
+                this.spin = (Math.random() - 0.5) * 0.007;
+                this.baseAlpha = 0.25 + Math.random() * 0.45;
+                this.pulsePhase = Math.random() * Math.PI * 2;
+                this.pulseSpeed = 0.015 + Math.random() * 0.02;
+                // Звёзды в гамме ночного курорта: лунный голубой, тёплый янтарь набережной и белый
+                const colors = ['224, 242, 254', '56, 189, 248', '251, 191, 36'];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.depth = 0.5 + Math.random() * 0.8;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy - (scrollVelocity * 0.035 * this.depth);
+                this.angle += this.spin + (scrollVelocity * 0.0004);
+                this.pulsePhase += this.pulseSpeed;
+
+                if (this.y < -25) {
+                    this.y = height * 0.82;
+                    this.x = Math.random() * width;
+                } else if (this.y > height * 0.85) {
+                    this.y = -20;
+                    this.x = Math.random() * width;
+                }
+
+                if (this.x < -25 || this.x > width + 25) {
+                    this.reset(false);
+                }
+            }
+
+            draw() {
+                const currentAlpha = this.baseAlpha + Math.sin(this.pulsePhase) * 0.14;
+                const alpha = Math.max(0.08, Math.min(0.8, currentAlpha));
+
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.angle);
+
+                ctx.beginPath();
+                const spikes = 4;
+                const step = Math.PI / spikes;
+
+                for (let i = 0; i < spikes * 2; i++) {
+                    const r = i % 2 === 0 ? this.outerRadius : this.innerRadius;
+                    const currAngle = i * step;
+                    const px = Math.cos(currAngle) * r;
+                    const py = Math.sin(currAngle) * r;
+                    if (i === 0) {
+                        ctx.moveTo(px, py);
+                    } else {
+                        ctx.lineTo(px, py);
+                    }
+                }
+                ctx.closePath();
+
+                ctx.fillStyle = `rgba(${this.color}, ${alpha})`;
+                ctx.shadowColor = `rgba(${this.color}, ${alpha * 0.85})`;
+                ctx.shadowBlur = 9;
+                ctx.fill();
+
+                ctx.restore();
+            }
+        }
+
+        function initStars() {
+            stars = [];
+            for (let i = 0; i < STAR_COUNT; i++) {
+                stars.push(new FourPointStar());
+            }
+        }
+
+        // Отрисовка ночных морских волн и лунной дорожки на воде
+        function drawNightSeaWaves() {
+            const waves = [
+                {
+                    baseY: height * 0.83,
+                    amp: 16,
+                    freq: 0.0038,
+                    speed: 0.014,
+                    phaseOffset: 0,
+                    fillTop: 'rgba(14, 116, 144, 0.16)',
+                    fillBottom: 'rgba(4, 9, 20, 0.5)',
+                    stroke: 'rgba(56, 189, 248, 0.22)'
+                },
+                {
+                    baseY: height * 0.87,
+                    amp: 20,
+                    freq: 0.0052,
+                    speed: -0.019,
+                    phaseOffset: 2.1,
+                    fillTop: 'rgba(2, 132, 199, 0.22)',
+                    fillBottom: 'rgba(4, 9, 20, 0.72)',
+                    stroke: 'rgba(125, 211, 252, 0.28)'
+                },
+                {
+                    baseY: height * 0.915,
+                    amp: 14,
+                    freq: 0.0068,
+                    speed: 0.025,
+                    phaseOffset: 4.4,
+                    fillTop: 'rgba(6, 182, 212, 0.24)',
+                    fillBottom: 'rgba(3, 7, 18, 0.88)',
+                    stroke: 'rgba(251, 191, 36, 0.22)' // Тёплый отблеск огней ночной набережной Сочи
+                }
+            ];
+
+            // Лёгкое смещение волн при прокрутке
+            const scrollShift = Math.max(-18, Math.min(18, scrollVelocity * 0.35));
+
+            waves.forEach((w, idx) => {
+                ctx.save();
+                ctx.beginPath();
+
+                const yStart = w.baseY + scrollShift * (idx + 1) * 0.25;
+                ctx.moveTo(0, height);
+
+                for (let x = 0; x <= width; x += 12) {
+                    const y = yStart
+                        + Math.sin(x * w.freq + waveTime * w.speed + w.phaseOffset) * w.amp
+                        + Math.cos(x * w.freq * 0.5 - waveTime * w.speed * 0.7) * (w.amp * 0.45);
+                    ctx.lineTo(x, y);
+                }
+
+                ctx.lineTo(width, height);
+                ctx.closePath();
+
+                const grad = ctx.createLinearGradient(0, yStart - w.amp, 0, height);
+                grad.addColorStop(0, w.fillTop);
+                grad.addColorStop(1, w.fillBottom);
+
+                ctx.fillStyle = grad;
+                ctx.fill();
+
+                // Светящийся гребень волны
+                ctx.beginPath();
+                for (let x = 0; x <= width; x += 12) {
+                    const y = yStart
+                        + Math.sin(x * w.freq + waveTime * w.speed + w.phaseOffset) * w.amp
+                        + Math.cos(x * w.freq * 0.5 - waveTime * w.speed * 0.7) * (w.amp * 0.45);
+                    if (x === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.strokeStyle = w.stroke;
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                ctx.restore();
+            });
+        }
+
+        function animateScene() {
+            ctx.clearRect(0, 0, width, height);
+            scrollVelocity *= 0.92;
+            waveTime += 1;
+
+            for (let i = 0; i < stars.length; i++) {
+                stars[i].update();
+                stars[i].draw();
+            }
+
+            drawNightSeaWaves();
+            requestAnimationFrame(animateScene);
+        }
+
+        initStars();
+        animateScene();
+
+        // 2. Двусторонняя анимация блоков при прокрутке вверх и вниз
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry, index) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => {
+                        entry.target.classList.add('active');
+                    }, index * 55);
+                } else {
+                    entry.target.classList.remove('active');
+                }
+            });
+        }, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -40px 0px'
+        });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // 3. Отслеживание скролла, прогресс-бар и кнопка «Наверх»
+        let lastScrollY = window.scrollY;
+        const scrollProgress = document.getElementById('scroll-progress');
+        const scrollTopBtn = document.getElementById('scrollTopBtn');
+        const mainHeader = document.getElementById('mainHeader');
+        const glow1 = document.querySelector('.glow-1');
+        const glow2 = document.querySelector('.glow-2');
+
+        window.addEventListener('scroll', () => {
+            const currentScrollY = window.scrollY;
+            const delta = currentScrollY - lastScrollY;
+            scrollVelocity = Math.max(-45, Math.min(45, delta));
+
+            if (delta < 0) {
+                document.body.classList.add('scrolling-up');
+            } else if (delta > 0) {
+                document.body.classList.remove('scrolling-up');
+            }
+            lastScrollY = currentScrollY;
+
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercent = docHeight > 0 ? (currentScrollY / docHeight) * 100 : 0;
+            scrollProgress.style.width = `${scrollPercent}%`;
+
+            if (currentScrollY > 60) {
+                mainHeader.classList.add('scrolled');
+            } else {
+                mainHeader.classList.remove('scrolled');
+            }
+
+            if (currentScrollY > 350) {
+                scrollTopBtn.classList.add('show');
+            } else {
+                scrollTopBtn.classList.remove('show');
+            }
+
+            if (glow1 && glow2) {
+                glow1.style.transform = `translateY(${currentScrollY * 0.08}px)`;
+                glow2.style.transform = `translateY(${-currentScrollY * 0.08}px)`;
+            }
+        }, { passive: true });
+
+        scrollTopBtn.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // 4. Модальное окно записи
+        const modal = document.getElementById('bookingModal');
+        const trainingSelect = document.getElementById('trainingType');
+        const bookingForm = document.getElementById('bookingForm');
+        const successMessage = document.getElementById('successMessage');
+
+        function openModal(presetOption) {
+            bookingForm.style.display = 'block';
+            successMessage.style.display = 'none';
+            if (presetOption) {
+                trainingSelect.value = presetOption;
+            }
+            modal.classList.add('open');
+        }
+
+        function closeModal() {
+            modal.classList.remove('open');
+        }
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        function submitBooking(e) {
+            e.preventDefault();
+            bookingForm.style.display = 'none';
+            successMessage.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
